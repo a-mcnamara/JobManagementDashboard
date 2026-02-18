@@ -1,0 +1,22 @@
+FROM node:20-bookworm-slim
+
+# Install system dependencies required by Playwright's Chromium browser
+RUN apt-get update && apt-get install -y \
+    libglib2.0-0 libnss3 libnspr4 libdbus-1-3 libatk1.0-0 \
+    libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
+    libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 libpango-1.0-0 \
+    libcairo2 libatspi2.0-0 libwayland-client0 \
+    --no-install-recommends && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /e2e
+
+COPY package.json ./
+RUN npm install
+
+# Install Playwright's Chromium browser + its dependencies
+RUN npx playwright install chromium --with-deps
+
+COPY playwright.config.ts ./
+COPY e2e ./e2e
+
+CMD ["npx", "playwright", "test"]
